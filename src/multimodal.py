@@ -6,6 +6,7 @@ from src.transformer import build_clinical_transformer
 from src.gnn import build_clinical_gnn
 from src.fusion import build_multimodal_fusion_model
 
+
 @tf.keras.utils.register_keras_serializable(package="TB")
 def densenet_preprocess_input(images):
     return tf.keras.applications.densenet.preprocess_input(images)
@@ -14,6 +15,8 @@ def densenet_preprocess_input(images):
 @tf.keras.utils.register_keras_serializable(package="TB")
 def mobilenet_preprocess_input(images):
     return tf.keras.applications.mobilenet_v2.preprocess_input(images)
+
+
 def build_image_feature_extractor(
     image_size=(224, 224),
     weights="imagenet"
@@ -24,10 +27,10 @@ def build_image_feature_extractor(
     )
 
     # DenseNet121 branch
-dense_input = layers.Lambda(
-    densenet_preprocess_input,
-    name="densenet_preprocessing"
-)(image_input)
+    dense_input = layers.Lambda(
+        densenet_preprocess_input,
+        name="densenet_preprocessing"
+    )(image_input)
 
     dense_base = tf.keras.applications.DenseNet121(
         include_top=False,
@@ -40,10 +43,10 @@ dense_input = layers.Lambda(
     dense_features = layers.GlobalAveragePooling2D()(dense_features)
 
     # MobileNetV2 branch
-mobile_input = layers.Lambda(
-    mobilenet_preprocess_input,
-    name="mobilenet_preprocessing"
-)(image_input)
+    mobile_input = layers.Lambda(
+        mobilenet_preprocess_input,
+        name="mobilenet_preprocessing"
+    )(image_input)
 
     mobile_base = tf.keras.applications.MobileNetV2(
         include_top=False,
