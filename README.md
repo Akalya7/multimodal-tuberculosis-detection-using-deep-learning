@@ -1,85 +1,167 @@
 # Multimodal Tuberculosis Detection Using Deep Learning
 
-Research project by **Akalya A.** and Saranya K. G.  
-This repository is being reconstructed from the research paper *A Multimodal Approach to Detect the Tuberculosis Using Deep Learning Technique*.
+**Research project by Akalya A. and Saranya K. G.**
 
-## Current implementation status
+This project is a reconstructed implementation based on the research paper *A Multimodal Approach to Detect the Tuberculosis Using Deep Learning Technique*.
 
-This first runnable version is an **image-only baseline** using transfer learning with DenseNet121 and MobileNetV2. It is not yet the complete multimodal system described in the paper.
+The objective is to explore tuberculosis detection by combining chest X-ray images with clinical patient information using deep learning.
 
-The paper reports 96% accuracy for its multimodal ensemble. That is a paper-reported result, **not a result reproduced by this repository**. Your results will be generated from the dataset and training run you perform.
+## Project Architecture
+
+The proposed multimodal architecture contains the following components:
+
+1. **Image Feature Extraction**
+   - DenseNet121
+   - MobileNetV2
+   - Extracts features from chest X-ray images.
+
+2. **Clinical Feature Processing**
+   - Transformer branch
+   - Graph Neural Network (GNN) branch
+   - Processes clinical information such as age and symptoms.
+
+3. **Multimodal Fusion**
+   - Attention-based fusion combines image and clinical features.
+   - A final classification layer produces the prediction.
+
+## Current Implementation
+
+The repository contains the reconstructed multimodal model and its supporting modules.
+
+The implementation includes:
+- Clinical data preprocessing.
+- Image and clinical dataset loading.
+- DenseNet121 and MobileNetV2 feature extraction.
+- Clinical Transformer and GNN branches.
+- Attention-based multimodal fusion.
+- Training and evaluation pipeline.
+
+This is a reconstructed implementation and is not guaranteed to reproduce the original research code exactly.
 
 ## Dataset
 
-The dataset is not included in this repository. Obtain the chest X-ray images from the original data provider and follow its access, attribution, and redistribution conditions.
+The dataset is not included in this repository.
 
-For the first baseline, arrange images like this:
+Prepare your dataset in the following structure:
 
 ```text
 data/
-└── chest_xray/
-    ├── Normal/
-    │   ├── image_001.png
-    │   └── ...
-    └── TB/
-        ├── image_001.png
-        └── ...
+├── images/
+│   ├── image_001.png
+│   ├── image_002.png
+│   └── ...
+├── train.csv
+├── validation.csv
+└── test.csv
 ```
 
-The folder names are case-sensitive. Do not upload the images to GitHub.
+Each CSV file must contain these columns:
 
-The paper describes Montgomery County, Shenzhen Hospital, Qatar University, and NIH data sources. The official NLM page describes the Montgomery and Shenzhen collections and their restrictions. Dataset counts and labels should be checked against the exact dataset version you obtain.
+| Column | Description |
+|---|---|
+| image_path | Relative path to the chest X-ray image |
+| age | Patient age |
+| gender | Binary encoded gender value |
+| cough | 0 or 1 |
+| fever | 0 or 1 |
+| weight_loss | 0 or 1 |
+| chest_pain | 0 or 1 |
+| night_sweats | 0 or 1 |
+| fatigue | 0 or 1 |
+| breathlessness | 0 or 1 |
+| label | Classification label: 0 or 1 |
 
-## Setup
+Use consistent binary encoding for clinical features and document the gender encoding used by your dataset.
 
-Python 3.10 or 3.11 is recommended.
+The expected label mapping is:
+
+- 0 – Normal
+- 1 – Tuberculosis
+
+Example image path in a CSV:
+
+```text
+images/image_001.png
+```
+
+The dataset loader uses `data/` as the image root directory.
+
+Keep the training, validation, and test sets separate. Where patient identifiers are available, use patient-wise separation to reduce data leakage.
+
+Do not upload medical images or patient information to GitHub unless the dataset licence and privacy requirements explicitly permit it.
+
+## Installation
+
+Python 3.10, 3.11, or 3.12 is recommended for the listed TensorFlow dependency range.
+
+Create a virtual environment:
 
 ```bash
 python -m venv .venv
 ```
 
-Activate the environment:
+Activate it on Windows:
 
-Windows:
 ```bash
-.venv\\Scripts\\activate
+.venv\Scripts\activate
 ```
 
-macOS/Linux:
+Activate it on macOS/Linux:
+
 ```bash
 source .venv/bin/activate
 ```
 
-Install dependencies:
+Install the dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-## Train
+## Training
 
-From the repository root:
+From the project root directory, run:
 
 ```bash
 python main.py
 ```
 
-The script trains DenseNet121 and MobileNetV2 separately, evaluates both on the held-out validation split, and evaluates a simple average-probability ensemble.
+The training script uses:
+
+- `data/train.csv`
+- `data/validation.csv`
+- `data/test.csv`
+
+The model is trained using the training dataset, monitored using the validation dataset, and evaluated using the separate test dataset.
 
 ## Output
 
-Trained model files and evaluation results are written under `artifacts/`. These files are ignored by Git by default; do not commit large model weights unless you intentionally choose an appropriate model-hosting method.
+The trained model and related outputs are stored in:
 
-## Important evaluation note
+```text
+artifacts/
+```
 
-This starter uses an image-level random split because a patient identifier file has not yet been configured. If the dataset provides patient IDs, use a patient-wise split before treating results as a research evaluation. Never tune on the held-out test set.
+The main multimodal model is saved as:
 
-This is an academic learning project, not a medical device or diagnostic tool. Predictions must not be used for clinical decisions.
+```text
+artifacts/multimodal_tb.keras
+```
 
-## Research reference
+Generated model files and artifacts are excluded from GitHub through `.gitignore`.
 
-A Multimodal Approach to Detect the Tuberculosis Using Deep Learning Technique.  
-Saranya K. G. and Akalya A.  
-Journal of Soft Computing Paradigm, 2025, DOI: https://doi.org/10.36548/jscp.2025.4.004
+## Research Reference
 
-The paper is licensed CC BY-NC 4.0. Retain attribution and check the terms for any third-party dataset or code before redistribution.
+*A Multimodal Approach to Detect the Tuberculosis Using Deep Learning Technique.*
+
+Saranya K. G. and Akalya A.
+
+Journal of Soft Computing Paradigm, 2025, Volume 7, Issue 4, pages 362–385.
+
+DOI: https://doi.org/10.36548/jscp.2025.4.004
+
+The research paper reports 96% accuracy for its proposed multimodal approach. This is the result reported in the paper and has **not been independently reproduced or verified by this reconstructed implementation**.
+
+## Disclaimer
+
+This repository is an academic learning and research project. It is not a medical device and must not be used for clinical diagnosis or treatment decisions. Model performance must be evaluated on an appropriate, independently held-out dataset before drawing research conclusions.
